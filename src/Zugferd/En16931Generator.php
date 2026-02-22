@@ -14,8 +14,15 @@ declare(strict_types=1);
 
 namespace Markocupic\Zugferd\Zugferd;
 
-class En16931Generator
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+readonly class En16931Generator
 {
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
+    }
+
     public function generate(Invoice $invoice): string
     {
         $xml = new \DOMDocument('1.0', 'UTF-8');
@@ -92,10 +99,10 @@ class En16931Generator
 
         $settlement->appendChild($xml->createElement('ram:InvoiceCurrencyCode', $invoice->currencyCode));
 
-        // PaymentTerms IMMER ausgeben
+        // Add the PaymentTerms
         $this->appendPaymentTerms($xml, $settlement, $invoice);
 
-        // PaymentMeans nur, wenn bezahlt
+        // Add the PaymentMeans only, fi the invoice is NOT paid
         if ($invoice->isPaid()) {
             $this->appendPaymentMeans($xml, $settlement, $invoice);
         }
@@ -119,27 +126,25 @@ class En16931Generator
         $settlement->appendChild($pt);
 
         if ($invoice->isPaid()) {
-            // Rechnung ist bezahlt → kein Fälligkeitsdatum
+            // Invoice is paid → do NOT show the due date
             $pt->appendChild(
-                $xml->createElement('ram:Description', 'Bereits bezahlt via '.$invoice->getPaymentMethod()),
+                $xml->createElement('ram:Description', $this->translator->trans('payment_terms.specified_trade_payment_terms.already_paid_via', ['%method%' => $invoice->getPaymentMethod()], 'mc_zugferd')),
             );
+        } else {
+            // Invoice is NOT paid → show the due date
+            $pt->appendChild($xml->createElement('ram:Description', $this->translator->trans('payment_terms.specified_trade_payment_terms.payable_until_due_date', [], 'mc_zugferd')));
 
-            return;
-        }
+            if ($invoice->dueDate instanceof \DateTimeInterface) {
+                $due = $xml->createElement('ram:DueDateDateTime');
+                $pt->appendChild($due);
 
-        // Rechnung ist NICHT bezahlt → Fälligkeitsdatum anzeigen
-        $pt->appendChild($xml->createElement('ram:Description', 'Zahlbar bis Fälligkeitsdatum'));
-
-        if ($invoice->dueDate instanceof \DateTimeInterface) {
-            $due = $xml->createElement('ram:DueDateDateTime');
-            $pt->appendChild($due);
-
-            $dateString = $xml->createElement(
-                'udt:DateTimeString',
-                $invoice->dueDate->format('Ymd'),
-            );
-            $dateString->setAttribute('format', '102');
-            $due->appendChild($dateString);
+                $dateString = $xml->createElement(
+                    'udt:DateTimeString',
+                    $invoice->dueDate->format('Ymd'),
+                );
+                $dateString->setAttribute('format', '102');
+                $due->appendChild($dateString);
+            }
         }
     }
 
@@ -179,7 +184,7 @@ class En16931Generator
         $this->appendAmount($xml, $sum, 'ram:TaxTotalAmount', $totals->taxTotal, $invoice->currencyCode);
         $this->appendAmount($xml, $sum, 'ram:GrandTotalAmount', $totals->grandTotal, $invoice->currencyCode);
 
-        // NEU: Fälliger Betrag (DuePayableAmount)
+        // Add the DuePayableAmount
         $due = $invoice->isPaid() ? 0.00 : $totals->grandTotal;
         $this->appendAmount($xml, $sum, 'ram:DuePayableAmount', $due, $invoice->currencyCode);
     }

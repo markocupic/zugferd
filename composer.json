@@ -1,6 +1,6 @@
 {
     "name": "markocupic/zugferd",
-    "description": "Generate xml for zugferd",
+    "description": "A lightweight and standards-compliant EN16931 (ZUGFeRD / Factur-X) invoice generator for Contao, featuring clean domain models, VAT categories, UN/ECE unit codes, payment terms, and extensible XML rendering.",
     "keywords": [
         "contao",
         "bundle",
@@ -22,7 +22,8 @@
     },
     "require": {
         "php": "^8.1",
-        "contao/core-bundle": "^5.3"
+        "contao/core-bundle": "^5.3",
+        "symfony/translation-contracts": "^3.0 || ^4.0"
     },
     "require-dev": {
         "contao/easy-coding-standard": "^6.13",

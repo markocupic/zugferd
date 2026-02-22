@@ -46,53 +46,66 @@ composer require markocupic/zugferd
 ## Usage Example
 
 ```php
-$seller = new Party(
-    name: 'Example Company',
-    street: 'Example Street 1',
-    zip: '6000',
-    city: 'Luzern',
-    countryCode: 'CH',
-    vatId: 'CHE-123.456.789',
-    email: 'info@example.com'
-);
+use Markocupic\Zugferd\En16931Generator;
 
-$buyer = new Party(
-    name: 'John Doe',
-    street: 'Customer Road 5',
-    zip: '8000',
-    city: 'Zürich',
-    countryCode: 'CH',
-    email: 'john@example.com'
-);
+class MyApp{
+    public function __construct(
+        private readonly En16931Generator $en16931Generator
+    ){
+    }
 
-$payment = new PaymentInfo(
-    isPaid: false,
-    method: 'PayPal'
-);
+    public function generate(){
+        $seller = new Party(
+            name: 'Example Company',
+            street: 'Example Street 1',
+            zip: '6000',
+            city: 'Luzern',
+            countryCode: 'CH',
+            vatId: 'CHE-123.456.789',
+            email: 'info@example.com'
+        );
 
-$invoice = new Invoice(
-    number: 'INV-2026-001',
-    issueDate: new \DateTimeImmutable('2026-02-22'),
-    seller: $seller,
-    buyer: $buyer,
-    currencyCode: 'EUR',
-    paymentInfo: $payment
-);
+        $buyer = new Party(
+            name: 'John Doe',
+            street: 'Customer Road 5',
+            zip: '8000',
+            city: 'Zürich',
+            countryCode: 'CH',
+            email: 'john@example.com'
+        );
 
-$invoice->setDueDate(new \DateTimeImmutable('2026-03-01'));
+        $payment = new PaymentInfo(
+            isPaid: false,
+            method: 'PayPal'
+        );
 
-$invoice->addLine(
-    new InvoiceLine(
-        name: 'Event Ticket',
-        quantity: 1,
-        unitCode: UnitCode::PIECE,
-        priceNet: 44.00,
-        taxRate: 10.0,
-        taxCategory: TaxCategory::STANDARD
-    )
-);
+        $invoice = new Invoice(
+            number: 'INV-2026-001',
+            issueDate: new \DateTimeImmutable('2026-02-22'),
+            seller: $seller,
+            buyer: $buyer,
+            currencyCode: 'EUR',
+            paymentInfo: $payment
+        );
 
-$xml = (new En16931Generator())->generate($invoice);
+        $invoice->setDueDate(new \DateTimeImmutable('2026-03-01'));
+
+        $invoice->addLine(
+            new InvoiceLine(
+                name: 'Event Ticket',
+                quantity: 1,
+                unitCode: UnitCode::PIECE,
+                priceNet: 44.00,
+                taxRate: 10.0,
+                taxCategory: TaxCategory::STANDARD
+            )
+        );
+
+        $xml = $this->en16931Generator->generate($invoice);
+
+        // $xml is now a valid XML string
+    }
+}
 ```
 
 ## Output

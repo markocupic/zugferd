@@ -1,0 +1,4 @@
+payment_terms:
+    specified_trade_payment_terms:
+        payable_until_due_date: 'Payable by the due date'
+        already_paid_via: 'Already paid via %method%'
