@@ -1,0 +1,19 @@
+# config/services.yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+        #$projectDir: '%kernel.project_dir%'
+
+    Markocupic\Zugferd\:
+        resource: ../src/
+        exclude: [
+            ../src/DependencyInjection,
+            ../src/Zugferd/Invoice.php,
+            ../src/Zugferd/InvoiceLine.php,
+            ../src/Zugferd/Party.php,
+            ../src/Zugferd/Totals.php,
+            ../src/Zugferd/PaymentInfo.php,
+        ]
