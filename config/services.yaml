@@ -9,11 +9,10 @@ services:
 
     Markocupic\Zugferd\:
         resource: ../src/
-        exclude: [
-            ../src/DependencyInjection,
-            ../src/Zugferd/Invoice.php,
-            ../src/Zugferd/InvoiceLine.php,
-            ../src/Zugferd/Party.php,
-            ../src/Zugferd/Totals.php,
-            ../src/Zugferd/PaymentInfo.php,
-        ]
+        exclude:
+            - '../src/DependencyInjection'
+            - '../src/Zugferd/Invoice.php'
+            - '../src/Zugferd/InvoiceLine.php'
+            - '../src/Zugferd/Party.php'
+            - '../src/Zugferd/Totals.php'
+            - '../src/Zugferd/PaymentInfo.php'
