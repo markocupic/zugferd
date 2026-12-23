@@ -4,7 +4,10 @@
     "keywords": [
         "contao",
         "bundle",
-        "zugferd"
+        "zugferd",
+        "factur-x",
+        "en16931",
+        "e-invoice"
     ],
     "type": "contao-bundle",
     "license": "MIT",
@@ -21,27 +24,34 @@
         "source": "https://github.com/markocupic/zugferd"
     },
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
+        "ext-dom": "*",
+        "ext-libxml": "*",
         "contao/core-bundle": "^5.3",
         "symfony/translation-contracts": "^3.0 || ^4.0"
     },
     "require-dev": {
-        "contao/easy-coding-standard": "^6.13",
+        "atgp/factur-x": "^3.0",
         "contao/manager-plugin": "^2.12",
-        "contao/test-case": "^5.3",
-        "phpunit/phpunit": "^9.5"
+        "markocupic/easy-coding-standard": "^13.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.4"
     },
     "autoload": {
         "psr-4": {
             "Markocupic\\Zugferd\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Markocupic\\Zugferd\\Tests\\": "tests/"
+        }
+    },
     "config": {
         "allow-plugins": {
-            "contao-components/installer": false,
-            "contao/manager-plugin": false,
-            "contao-community-alliance/composer-plugin": true,
-            "php-http/discovery": true,
+            "contao-components/installer": true,
+            "contao/manager-plugin": true,
+            "php-http/discovery": false,
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
     },
@@ -49,7 +59,8 @@
         "contao-manager-plugin": "Markocupic\\Zugferd\\ContaoManager\\Plugin"
     },
     "scripts": {
-        "unit-tests": "@php tools/phpunit/vendor/bin/phpunit -c tools/phpunit/phpunit.xml.dist",
-        "cs-fixer": "@php tools/ecs/vendor/bin/ecs check config/ contao/ src/ templates/ tests/ --config tools/ecs/config/default.php --fix --ansi"
+        "cs-fixer": "@php tools/ecs/vendor/bin/ecs check src/ tests/ --config tools/ecs/config/default.php --fix --ansi",
+        "phpstan": "@php tools/phpstan/vendor/bin/phpstan analyse src tests --level 5",
+        "unit-tests": "@php vendor/bin/phpunit -c phpunit.xml.dist"
     }
 }

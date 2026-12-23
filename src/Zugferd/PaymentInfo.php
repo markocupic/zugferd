@@ -16,9 +16,31 @@ namespace Markocupic\Zugferd\Zugferd;
 
 class PaymentInfo
 {
+    public string|null $iban;
+
     public function __construct(
         public bool $isPaid,
-        public string $method, // z. B. "PayPal", "Stripe", "Bar", "Überweisung"
+        // z. B. "PayPal", "Stripe", "Bar", "Überweisung"
+        public string $method,
+        public PaymentMeansCode $meansCode = PaymentMeansCode::NOT_DEFINED,
+        // Konto des Zahlungsempfängers
+        string|null $iban = null,
+        // Kontoinhaber
+        public string|null $accountName = null,
     ) {
+        $this->iban = null !== $iban ? strtoupper(str_replace(' ', '', $iban)) : null;
+
+        $this->assertValid();
+    }
+
+    private function assertValid(): void
+    {
+        if (null !== $this->iban && !preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/', $this->iban)) {
+            throw new \InvalidArgumentException('Invalid IBAN: '.$this->iban);
+        }
+
+        if ($this->meansCode->requiresIban() && null === $this->iban) {
+            throw new \InvalidArgumentException(\sprintf('The payment means code "%s" requires an IBAN.', $this->meansCode->value));
+        }
     }
 }

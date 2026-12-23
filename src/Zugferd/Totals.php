@@ -23,28 +23,41 @@ class Totals
     public float $grandTotal;
 
     /**
+     * @var list<TaxBreakdown>
+     */
+    public array $taxBreakdowns = [];
+
+    /**
      * @param array<InvoiceLine> $lines
      */
     public function __construct(array $lines)
     {
         $this->lineTotal = 0.0;
         $this->taxTotal = 0.0;
-        $this->grandTotal = 0.0;
+
+        // EN 16931: The VAT is calculated per VAT category and VAT rate, not per line.
+        $groups = [];
 
         foreach ($lines as $line) {
             $this->lineTotal += $line->getLineNetTotal();
-            $this->taxTotal += $line->getLineTaxAmount();
+
+            $key = $line->taxCategory->value.'|'.number_format($line->taxRate, 2, '.', '');
+
+            $groups[$key] ??= new TaxBreakdown($line->taxCategory, $line->taxRate, 0.0, 0.0, $line->getTaxExemptionReason());
+            $groups[$key]->basisAmount += $line->getLineNetTotal();
         }
 
-        $this->grandTotal = $this->lineTotal + $this->taxTotal;
+        foreach ($groups as $breakdown) {
+            $breakdown->basisAmount = round($breakdown->basisAmount, 2);
+            $breakdown->taxAmount = round($breakdown->basisAmount * $breakdown->taxRate / 100, 2);
 
-        $this->round();
-    }
+            $this->taxTotal += $breakdown->taxAmount;
+        }
 
-    private function round(): void
-    {
+        $this->taxBreakdowns = array_values($groups);
+
         $this->lineTotal = round($this->lineTotal, 2);
         $this->taxTotal = round($this->taxTotal, 2);
-        $this->grandTotal = round($this->grandTotal, 2);
+        $this->grandTotal = round($this->lineTotal + $this->taxTotal, 2);
     }
 }
