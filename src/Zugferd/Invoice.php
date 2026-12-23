@@ -18,6 +18,12 @@ class Invoice
 {
     public \DateTimeInterface|null $dueDate = null;
 
+    // Liefer- bzw. Leistungsdatum
+    public \DateTimeInterface|null $deliveryDate = null;
+
+    // Käuferreferenz (z. B. Leitweg-ID, für XRechnung zwingend)
+    public string|null $buyerReference = null;
+
     /**
      * @var array<InvoiceLine>
      */
@@ -39,6 +45,19 @@ class Invoice
     public function setDueDate(\DateTimeInterface $date): void
     {
         $this->dueDate = $date;
+    }
+
+    /**
+     * Liefer- bzw. Leistungsdatum.
+     */
+    public function setDeliveryDate(\DateTimeInterface $date): void
+    {
+        $this->deliveryDate = $date;
+    }
+
+    public function setBuyerReference(string $buyerReference): void
+    {
+        $this->buyerReference = $buyerReference;
     }
 
     public function calculateTotals(): Totals

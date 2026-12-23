@@ -17,11 +17,11 @@ namespace Markocupic\Zugferd\Tests\ContaoManager;
 use Contao\CoreBundle\ContaoCoreBundle;
 use Contao\ManagerPlugin\Bundle\Config\BundleConfig;
 use Contao\ManagerPlugin\Bundle\Parser\DelegatingParser;
-use Contao\TestCase\ContaoTestCase;
 use Markocupic\Zugferd\ContaoManager\Plugin;
 use Markocupic\Zugferd\MarkocupicZugferd;
+use PHPUnit\Framework\TestCase;
 
-class PluginTest extends ContaoTestCase
+class PluginTest extends TestCase
 {
     /**
      * Test Contao manager plugin class instantiation.
