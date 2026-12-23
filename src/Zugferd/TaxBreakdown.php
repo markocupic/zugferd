@@ -22,8 +22,10 @@ class TaxBreakdown
     public function __construct(
         public TaxCategory $taxCategory,
         public float $taxRate,
-        public float $basisAmount, // Summe der Nettobeträge
-        public float $taxAmount, // Steuerbetrag
+        // Summe der Nettobeträge
+        public float $basisAmount,
+        // Steuerbetrag
+        public float $taxAmount,
         public string|null $exemptionReason = null,
     ) {
     }

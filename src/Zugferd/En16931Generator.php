@@ -30,9 +30,8 @@ readonly class En16931Generator
 
     private const NS_UDT = 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100';
 
-    public function __construct(
-        private TranslatorInterface $translator,
-    ) {
+    public function __construct(private TranslatorInterface $translator)
+    {
     }
 
     /**

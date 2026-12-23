@@ -211,7 +211,7 @@ class En16931GeneratorTest extends TestCase
 
     private function createGenerator(): En16931Generator
     {
-        $translator = new class() implements TranslatorInterface {
+        $translator = new class implements TranslatorInterface {
             use TranslatorTrait;
         };
 

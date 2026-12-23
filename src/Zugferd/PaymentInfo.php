@@ -20,10 +20,13 @@ class PaymentInfo
 
     public function __construct(
         public bool $isPaid,
-        public string $method, // z. B. "PayPal", "Stripe", "Bar", "Überweisung"
+        // z. B. "PayPal", "Stripe", "Bar", "Überweisung"
+        public string $method,
         public PaymentMeansCode $meansCode = PaymentMeansCode::NOT_DEFINED,
-        string|null $iban = null, // Konto des Zahlungsempfängers
-        public string|null $accountName = null, // Kontoinhaber
+        // Konto des Zahlungsempfängers
+        string|null $iban = null,
+        // Kontoinhaber
+        public string|null $accountName = null,
     ) {
         $this->iban = null !== $iban ? strtoupper(str_replace(' ', '', $iban)) : null;
 
